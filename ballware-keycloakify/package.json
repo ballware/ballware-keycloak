@@ -35,7 +35,7 @@
         "react-hook-form": "^7.70.0",
         "react-i18next": "^16.5.1",
         "react-router-dom": "^6.30.4",
-        "@keycloak/keycloak-admin-client": "26.7.0",
+        "@keycloak/keycloak-admin-client": "26.8.4",
         "@patternfly/react-styles": "^5.4.1",
         "oidc-spa": "~10.2.17"
     },
