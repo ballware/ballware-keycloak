@@ -5,14 +5,14 @@ Customized keycloak server with ballware user and role management extensions
 
 | Stelle | Stand |
 |---|---|
-| Base-Image (`Dockerfile`) | `quay.io/keycloak/keycloak:26.8.2` (UBI 9.8, OpenJDK 21.0.13, linux/amd64 + linux/arm64) |
-| `token-mapper/pom.xml`, `user-role-api/pom.xml` | `keycloak.version` `26.8.2` |
-| `ballware-keycloakify` | `keycloakify` `11.16.4`, `@keycloakify/keycloak-account-ui` `~260700.0.4` (es gibt noch keine 26.8-Linie), `@keycloak/keycloak-admin-client` `26.8.2` |
+| Base-Image (`Dockerfile`) | `quay.io/keycloak/keycloak:26.8.4` (UBI 9, OpenJDK 21, linux/amd64 + linux/arm64) |
+| `token-mapper/pom.xml`, `user-role-api/pom.xml` | `keycloak.version` `26.8.4` |
+| `ballware-keycloakify` | `keycloakify` `11.16.4`, `@keycloakify/keycloak-account-ui` `~260700.0.4` (es gibt noch keine 26.8-Linie), `@keycloak/keycloak-admin-client` `26.8.4` |
 | Dev-DB (`.devcontainer/docker-compose.yml`) | `postgres:17` (`KC_DB=postgres`, `jdbc:postgresql://db:5432/keycloak`) |
 | Prod-DB | Azure PostgreSQL (`ballware.postgres.database.azure.com`) |
 
 `@keycloakify/keycloak-ui-shared@~260700.0.3` deklariert `@keycloak/keycloak-admin-client` `26.7.0` als
-Peer. Der Pin auf `26.8.2` läuft deshalb über den `overrides`-Block in
+Peer. Der Pin auf `26.8.4` läuft deshalb über den `overrides`-Block in
 `ballware-keycloakify/package.json`; ohne ihn bricht `npm ci` (und damit der `keycloakifybuilder`-Stage).
 
 ## Build / Verifikation
@@ -20,8 +20,8 @@ Peer. Der Pin auf `26.8.2` läuft deshalb über den `overrides`-Block in
 ```bash
 mvn -q -f token-mapper/pom.xml clean package
 mvn -q -f user-role-api/pom.xml clean package
-docker build -t ballware-keycloak:26.8.2 .
-docker compose -f .devcontainer/docker-compose.yml up --build   # KC 26.8.2 + postgres:17, start-dev --import-realm
+docker build -t ballware-keycloak:26.8.4 .
+docker compose -f .devcontainer/docker-compose.yml up --build   # KC 26.8.4 + postgres:17, start-dev --import-realm
 ```
 
 Der Export aus einer laufenden Instanz braucht denselben DB-Zugang und darf nicht den Management-Port
@@ -33,11 +33,17 @@ docker exec -e KC_DB=postgres -e KC_DB_URL=... -e KC_DB_USERNAME=... -e KC_DB_PA
   --dir /opt/keycloak/data/export --users realm_file --realm ballware
 ```
 
-`import/ballware-realm.json` ist ein 26.8.2-Export (Namenskonvention `<realm>-realm.json` für
+`import/ballware-realm.json` ist ein 26.8.2-Export, mit 26.8.4 kompatibel (Namenskonvention `<realm>-realm.json` für
 `--import-realm`); `keycloak-export/ballware-realm.json` ist derselbe Export in Roh-Formatierung
 (Referenz, ohne Userdaten).
 
 ## Bekannte Verhaltensänderungen 26.6 → 26.8.2
+
+**Update 26.8.2 → 26.8.4:** reines Sicherheits-Patch-Release (26.8.3 + 26.8.4, u. a. CVE-2026-118425
+Redirect-URI-Allowlist-Bypass, CVE-2026-125652 PKCE-Bypass, CVE-2026-133220/133221 Consent-/Required-Action-Bypass).
+Keine Breaking Changes für dieses Setup: der Realm hat keine SAML-IdPs (der neue `OneTimeUse`-Schutz greift
+erst dort) und die PAR-Discovery-Änderung in 26.8.3 betrifft nur Deaktivierung des `par`-Features.
+Kein Re-Export des Realms nötig; Rollout innerhalb der 26.8-Linie ist ein normaler Patch-Wechsel.
 
 | Änderung | Auswirkung hier | Status |
 |---|---|---|

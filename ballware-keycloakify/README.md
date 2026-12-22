@@ -175,7 +175,7 @@ during the `package*.json`-only layer. The same applies to the account theme –
 `src/account/**` and `src/shared/**` (gitignored, recreated by `sync-extensions`) there is nothing to
 build.
 
-Devcontainer smoke test: `docker compose -f ../.devcontainer/docker-compose.yml up --build` (Keycloak 26.8.2
+Devcontainer smoke test: `docker compose -f ../.devcontainer/docker-compose.yml up --build` (Keycloak 26.8.4
 on `postgres:17`, `start-dev --import-realm`, admin `admin`/`admin`), then open the login page of
 `ballwareweb` – the raw HTML must contain `kcContext.themeName = "ballware-keycloakify"` – and
 `/realms/ballware/account/` for the branded account console (`accountTheme` must import cleanly,
@@ -190,9 +190,10 @@ npx keycloakify start-keycloak --keycloak-version 26 --port=4000   # keeps runni
 npm run e2e
 ```
 
-`start-keycloak` pulls `quay.io/keycloak/keycloak:26.8.2` and starts the vite dev server on 5173 by
+`start-keycloak` pulls `quay.io/keycloak/keycloak:26.8.4` and starts the vite dev server on 5173 by
 itself – do not run a second `npm run dev` (it lands on 5174 and the theme assets then miss the
-Keycloakify wiring). Current status on 26.8.2: **9/9 green**. The three account tests need Chrome's
+Keycloakify wiring). Last verified on 26.8.2: **9/9 green** – re-run against 26.8.4 after this patch
+update. The three account tests need Chrome's
 Private Network Access check relaxed, because the login SPA runs on
 `https://my-theme.keycloakify.dev` and its `oidc-spa` discovery targets the loopback address; recent
 Chrome versions block that fetch (`Permission was denied for this request to access the loopback
@@ -214,7 +215,7 @@ download is needed (`npx playwright install` is not required). Setup expectation
   `loginTheme`/`accountTheme` to `ballware-keycloakify` and ships `supportedLocales: ["de","en"]`).
 - `start-keycloak` serves the SPA through the Keycloakify dev server (hot reload); to test the
   production path serve the built jar alone, e.g.
-  `docker run -p 4100:8080 -v "$PWD/dist_keycloak/keycloak-theme-for-kc-all-other-versions.jar:/opt/keycloak/providers/keycloak-theme.jar:ro" -v "$PWD/.keycloakify/realm-kc-26.json:/opt/keycloak/data/import/myrealm-realm.json:ro" quay.io/keycloak/keycloak:26.8.2 start-dev --import-realm`.
+  `docker run -p 4100:8080 -v "$PWD/dist_keycloak/keycloak-theme-for-kc-all-other-versions.jar:/opt/keycloak/providers/keycloak-theme.jar:ro" -v "$PWD/.keycloakify/realm-kc-26.json:/opt/keycloak/data/import/myrealm-realm.json:ro" quay.io/keycloak/keycloak:26.8.4 start-dev --import-realm`.
 
 Coverage: theme identity (`kcContext.themeName = "ballware-keycloakify"`, React root only, **no**
 server-rendered `#kc-form-login`, no jQuery/Bootstrap assets – i.e. provably not the FTL theme),
