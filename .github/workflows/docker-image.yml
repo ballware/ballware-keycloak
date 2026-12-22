@@ -26,9 +26,7 @@ jobs:
         run: dotnet tool install --global GitVersion.Tool
       - 
         name: Fetch GitVersion
-        uses: gittools/actions/gitversion/execute@v0
-        with:
-          useConfigFile: true                 
+        uses: gittools/actions/gitversion/execute@v5
       - 
         name: Create version tag on release
         if: github.ref == 'refs/heads/main'
